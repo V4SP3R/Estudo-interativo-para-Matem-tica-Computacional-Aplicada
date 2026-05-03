@@ -405,8 +405,88 @@
       margin-top: 14px;
     }
 
+    .exercise-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .exercise-heading h3 {
+      margin-bottom: 0;
+    }
+
     .exercise p {
       margin-top: 0;
+    }
+
+    .exercise-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .difficulty-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+
+    .difficulty-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .difficulty-btn {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 10px 12px;
+      background: #eef1eb;
+      color: var(--ink);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .difficulty-btn.active {
+      color: #fff;
+      background: var(--green);
+      border-color: var(--green);
+      box-shadow: 0 8px 18px rgba(31, 122, 92, 0.18);
+    }
+
+    .draft-area {
+      display: none;
+      margin-top: 12px;
+    }
+
+    .draft-area.show {
+      display: block;
+    }
+
+    .draft-area label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--green-dark);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .draft-area textarea {
+      width: 100%;
+      min-height: 130px;
+      resize: vertical;
+      padding: 12px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      background: #fff;
+      font: 14px/1.45 Consolas, "Courier New", monospace;
     }
 
     .answer {
@@ -915,55 +995,18 @@ A + A' = 1</pre>
       </section>
 
       <section id="exercicios">
-        <h2>5 exercícios de fixação</h2>
+        <div class="difficulty-header">
+          <h2>5 exercícios de fixação</h2>
+          <div class="difficulty-controls" aria-label="Escolha a dificuldade dos exercícios">
+            <button class="difficulty-btn active" type="button" data-difficulty="facil">Fáceis</button>
+            <button class="difficulty-btn" type="button" data-difficulty="moderado">Moderados</button>
+            <button class="difficulty-btn" type="button" data-difficulty="dificil">Difíceis</button>
+          </div>
+        </div>
         <p class="section-intro">
-          Tente resolver antes de abrir a resposta. Esses exercícios misturam os pontos mais prováveis da prova.
+          Escolha uma dificuldade, resolva no rascunho e só depois abra a resposta.
         </p>
-
-        <article class="exercise">
-          <h3>1. Conjuntos e erro absoluto</h3>
-          <p>Entre √2, 0,333..., 3,1416 e π, quais são irracionais? Qual o erro absoluto ao aproximar 0,333... por 0,33?</p>
-          <button class="btn" type="button" data-answer="a1">Ver resposta</button>
-          <div id="a1" class="answer">
-            Irracionais: √2 e π. O erro absoluto é 0,333... - 0,33 = 0,00333... = 1/300.
-          </div>
-        </article>
-
-        <article class="exercise">
-          <h3>2. Matrizes</h3>
-          <p>A é 3 x 5, B é 5 x 2 e C é m x 4. Qual deve ser o valor de m para existir (A.B).C?</p>
-          <button class="btn" type="button" data-answer="a2">Ver resposta</button>
-          <div id="a2" class="answer">
-            A.B resulta em 3 x 2. Para multiplicar por C = m x 4, as colunas de A.B precisam ser iguais às linhas de C. Logo, m = 2.
-          </div>
-        </article>
-
-        <article class="exercise">
-          <h3>3. Determinante</h3>
-          <p>Calcule o determinante da matriz [[2, 3], [4, 5]].</p>
-          <button class="btn" type="button" data-answer="a3">Ver resposta</button>
-          <div id="a3" class="answer">
-            det = 2.5 - 3.4 = 10 - 12 = -2.
-          </div>
-        </article>
-
-        <article class="exercise">
-          <h3>4. Lógica</h3>
-          <p>Qual é a negação de “Se estudo, então passo”?</p>
-          <button class="btn" type="button" data-answer="a4">Ver resposta</button>
-          <div id="a4" class="answer">
-            A negação de p -> q é p ∧ ~q. Portanto: “Estudo e não passo”.
-          </div>
-        </article>
-
-        <article class="exercise">
-          <h3>5. Vetores</h3>
-          <p>Dado v = (4, -3), calcule |v|, 2v e |2v|.</p>
-          <button class="btn" type="button" data-answer="a5">Ver resposta</button>
-          <div id="a5" class="answer">
-            |v| = √(4² + (-3)²) = √25 = 5. 2v = (8, -6). |2v| = √(8² + (-6)²) = √100 = 10.
-          </div>
-        </article>
+        <div id="exercise-list"></div>
       </section>
 
       <section id="quiz">
@@ -1003,13 +1046,181 @@ A + A' = 1</pre>
   </div>
 
   <script>
-    document.querySelectorAll("[data-answer]").forEach((button) => {
+    const exerciseBank = {
+      facil: [
+        {
+          id: "facil-conjuntos-erro",
+          title: "Conjuntos e erro absoluto",
+          question: "Entre √2, 0,333..., 3,1416 e π, quais são irracionais? Qual o erro absoluto ao aproximar 0,333... por 0,33?",
+          answer: "Irracionais: √2 e π. O erro absoluto é 0,333... - 0,33 = 0,00333... = 1/300."
+        },
+        {
+          id: "facil-matriz-produto",
+          title: "Matrizes",
+          question: "A é 3 x 5, B é 5 x 2 e C é m x 4. Qual deve ser o valor de m para existir (A.B).C?",
+          answer: "A.B resulta em 3 x 2. Para multiplicar por C = m x 4, as colunas de A.B precisam ser iguais às linhas de C. Logo, m = 2."
+        },
+        {
+          id: "facil-determinante",
+          title: "Determinante",
+          question: "Calcule o determinante da matriz [[2, 3], [4, 5]].",
+          answer: "det = 2.5 - 3.4 = 10 - 12 = -2."
+        },
+        {
+          id: "facil-logica-negacao",
+          title: "Lógica",
+          question: "Qual é a negação de “Se estudo, então passo”?",
+          answer: "A negação de p -> q é p ∧ ~q. Portanto: “Estudo e não passo”."
+        },
+        {
+          id: "facil-vetores-modulo",
+          title: "Vetores",
+          question: "Dado v = (4, -3), calcule |v|, 2v e |2v|.",
+          answer: "|v| = √(4² + (-3)²) = √25 = 5. 2v = (8, -6). |2v| = √(8² + (-6)²) = √100 = 10."
+        }
+      ],
+      moderado: [
+        {
+          id: "moderado-relacao-r1-r2",
+          title: "Relações",
+          question: "Considere A = {-1, 0, 1} e B = {-2, -1, 0, 1, 2}. Determine R1 = {(x,y) em A x B | y = x - 1}.",
+          answer: "Teste cada x: x=-1 gera y=-2; x=0 gera y=-1; x=1 gera y=0. Então R1 = {(-1,-2), (0,-1), (1,0)}."
+        },
+        {
+          id: "moderado-sistema-servidores",
+          title: "Sistema linear",
+          question: "Resolva: W + 2D + F = 10; 2W + D + F = 11; W + D + 2F = 11.",
+          answer: "Subtraindo: W-D=1 e F-D=1. Logo W=D+1 e F=D+1. Na primeira: (D+1)+2D+(D+1)=10, então 4D=8, D=2, W=3 e F=3."
+        },
+        {
+          id: "moderado-cramer",
+          title: "Cramer 2 x 2",
+          question: "Para o sistema 3x - y = 5 e -x + 3y = -2, encontre x e y.",
+          answer: "Multiplicando a segunda por 3 e somando com a primeira: 8y=-1, y=-0,125. Substituindo: 3x+0,125=5, x=1,625."
+        },
+        {
+          id: "moderado-quantificadores",
+          title: "Quantificadores",
+          question: "Negue corretamente: “Todo pernambucano gosta de peixe e torce pelo Náutico”.",
+          answer: "A negação de “Todo” é “Algum não”. Negando o E, troca para OU: “Algum pernambucano não gosta de peixe ou não torce pelo Náutico”."
+        },
+        {
+          id: "moderado-boole",
+          title: "Álgebra de Boole",
+          question: "Simplifique a expressão A . (B + C) usando distributividade.",
+          answer: "Pela distributividade: A . (B + C) = (A . B) + (A . C)."
+        }
+      ],
+      dificil: [
+        {
+          id: "dificil-equivalencia",
+          title: "Equivalência lógica",
+          question: "Simplifique P -> (~P ∧ ~Q) para uma proposição equivalente mais simples.",
+          answer: "P -> R equivale a ~P ∨ R. Então ~P ∨ (~P ∧ ~Q). Pela absorção, isso simplifica para ~P."
+        },
+        {
+          id: "dificil-negacao-composta",
+          title: "Negação composta",
+          question: "Negue: “Corro todos os dias e, se jogo bola, então não tenho disposição”.",
+          answer: "Seja p = corro todos os dias, q = jogo bola, r = tenho disposição. A frase é p ∧ (q -> ~r). A negação é ~p ∨ ~(q -> ~r) = ~p ∨ (q ∧ r)."
+        },
+        {
+          id: "dificil-argumento",
+          title: "Argumento lógico",
+          question: "Se P então Q. Se Q então R. ¬R. O que se conclui necessariamente?",
+          answer: "De Q -> R e ¬R, conclui-se ¬Q por modus tollens. De P -> Q e ¬Q, conclui-se ¬P. Logo, ¬P e ¬Q."
+        },
+        {
+          id: "dificil-vetor-paralelo",
+          title: "Vetores paralelos",
+          question: "Dados w = (3,2), u = (3,5) e v = (a,6) + 2w, determine a para que u e v sejam paralelos.",
+          answer: "2w=(6,4), então v=(a+6,10). Para ser paralelo a u=(3,5): (a+6)/3 = 10/5 = 2. Logo a+6=6 e a=0."
+        },
+        {
+          id: "dificil-venn",
+          title: "Diagrama de Venn",
+          question: "Em uma pesquisa com 200 alunos, 50 falam inglês, 60 espanhol e 100 nenhum dos dois. Quantos falam os dois idiomas?",
+          answer: "Falam algum idioma: 200-100=100. A soma individual é 50+60=110. A interseção é 110-100=10 alunos."
+        }
+      ]
+    };
+
+    const EXERCISE_DRAFT_KEY = "mca-exercise-draft-v1";
+    const exerciseDrafts = JSON.parse(localStorage.getItem(EXERCISE_DRAFT_KEY) || "{}");
+    const exerciseList = document.getElementById("exercise-list");
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function saveDrafts() {
+      localStorage.setItem(EXERCISE_DRAFT_KEY, JSON.stringify(exerciseDrafts));
+    }
+
+    function renderExercises(level) {
+      const exercises = exerciseBank[level];
+      exerciseList.innerHTML = exercises.map((exercise, index) => {
+        const answerId = `answer-${exercise.id}`;
+        const draftId = `draft-${exercise.id}`;
+        const savedDraft = exerciseDrafts[exercise.id] || "";
+        return `
+          <article class="exercise">
+            <div class="exercise-heading">
+              <h3>${index + 1}. ${escapeHtml(exercise.title)}</h3>
+              <span class="tag">${level}</span>
+            </div>
+            <p>${escapeHtml(exercise.question)}</p>
+            <div class="exercise-toolbar">
+              <button class="btn secondary" type="button" data-draft="${draftId}">Rascunho</button>
+              <button class="btn" type="button" data-answer="${answerId}">Ver resposta</button>
+            </div>
+            <div id="${draftId}" class="draft-area">
+              <label for="${draftId}-text">Rascunho dos cálculos</label>
+              <textarea id="${draftId}-text" data-draft-text="${exercise.id}" placeholder="Digite seus cálculos, passos ou observações aqui...">${escapeHtml(savedDraft)}</textarea>
+            </div>
+            <div id="${answerId}" class="answer">${escapeHtml(exercise.answer)}</div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    document.querySelectorAll("[data-difficulty]").forEach((button) => {
       button.addEventListener("click", () => {
-        const answer = document.getElementById(button.dataset.answer);
-        const isOpen = answer.classList.toggle("show");
-        button.textContent = isOpen ? "Ocultar resposta" : "Ver resposta";
+        document.querySelectorAll("[data-difficulty]").forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        renderExercises(button.dataset.difficulty);
       });
     });
+
+    document.addEventListener("click", (event) => {
+      const answerButton = event.target.closest("[data-answer]");
+      if (answerButton) {
+        const answer = document.getElementById(answerButton.dataset.answer);
+        const isOpen = answer.classList.toggle("show");
+        answerButton.textContent = isOpen ? "Ocultar resposta" : "Ver resposta";
+      }
+
+      const draftButton = event.target.closest("[data-draft]");
+      if (draftButton) {
+        const draft = document.getElementById(draftButton.dataset.draft);
+        const isOpen = draft.classList.toggle("show");
+        draftButton.textContent = isOpen ? "Ocultar rascunho" : "Rascunho";
+      }
+    });
+
+    document.addEventListener("input", (event) => {
+      const draftInput = event.target.closest("[data-draft-text]");
+      if (!draftInput) return;
+      exerciseDrafts[draftInput.dataset.draftText] = draftInput.value;
+      saveDrafts();
+    });
+
+    renderExercises("facil");
 
     const quizQuestions = [
       {
