@@ -95,6 +95,14 @@
       font-size: 12px;
     }
 
+    .byline {
+      margin: -12px 0 20px 54px;
+      color: #8fc7ad;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
     nav {
       display: grid;
       gap: 6px;
@@ -573,6 +581,7 @@
           <span>Matéria por matéria</span>
         </div>
       </div>
+      <div class="byline">by Geovane</div>
 
       <nav aria-label="Navegação de estudo">
         <a href="#inicio">Início</a>
@@ -967,6 +976,7 @@ A + A' = 1</pre>
           <div class="quiz-meta">
             <span id="quiz-progress">Pergunta 1 de 12</span>
             <span class="score" id="quiz-score">Pontuação: 0</span>
+            <span class="score" id="unique-progress">Entradas únicas: 0/12</span>
           </div>
 
           <article class="quiz-question">
@@ -1003,6 +1013,7 @@ A + A' = 1</pre>
 
     const quizQuestions = [
       {
+        id: "conjuntos-irracionais",
         title: "Conjuntos numéricos",
         text: "Qual alternativa contém apenas números irracionais?",
         options: ["0,333... e 3,1416", "√2 e π", "2 e 1/3", "3,1416 e 0,5"],
@@ -1010,6 +1021,7 @@ A + A' = 1</pre>
         explanation: "√2 e π são infinitos não periódicos. 0,333... é dízima periódica e 3,1416 é decimal exato, então são racionais."
       },
       {
+        id: "potenciacao-bits",
         title: "Potenciação em base 2",
         text: "Ao sair de 8 bits para 16 bits, a capacidade aumenta quantas vezes?",
         options: ["2 vezes", "8 vezes", "16 vezes", "256 vezes"],
@@ -1017,6 +1029,7 @@ A + A' = 1</pre>
         explanation: "2^16 / 2^8 = 2^8 = 256. Não é apenas o dobro."
       },
       {
+        id: "produto-cartesiano-quantidade",
         title: "Produto cartesiano",
         text: "Se A tem 3 elementos e B tem 5 elementos, quantos pares existem em A x B?",
         options: ["8", "15", "25", "35"],
@@ -1024,6 +1037,7 @@ A + A' = 1</pre>
         explanation: "A quantidade de pares é |A| . |B| = 3 . 5 = 15."
       },
       {
+        id: "funcao-dominio-saida",
         title: "Função",
         text: "Uma relação NÃO é função quando:",
         options: ["Dois elementos diferentes apontam para a mesma saída", "Nem todo contradomínio é usado", "Um elemento do domínio fica sem saída", "A imagem é menor que o contradomínio"],
@@ -1031,6 +1045,7 @@ A + A' = 1</pre>
         explanation: "Para ser função, todo elemento do domínio precisa ter exatamente uma saída."
       },
       {
+        id: "matriz-multiplicacao-ordem",
         title: "Matrizes",
         text: "A multiplicação (3 x 5).(5 x 2) resulta em uma matriz de ordem:",
         options: ["3 x 2", "5 x 5", "2 x 3", "3 x 5"],
@@ -1038,6 +1053,7 @@ A + A' = 1</pre>
         explanation: "As dimensões internas 5 e 5 permitem a multiplicação. O resultado usa as dimensões externas: 3 x 2."
       },
       {
+        id: "determinante-dois-por-dois",
         title: "Determinante",
         text: "Qual é o determinante de [[2, 3], [4, 5]]?",
         options: ["-2", "2", "10", "22"],
@@ -1045,6 +1061,7 @@ A + A' = 1</pre>
         explanation: "det = 2.5 - 3.4 = 10 - 12 = -2."
       },
       {
+        id: "vetor-modulo",
         title: "Vetores",
         text: "Qual é o módulo do vetor v = (4, -3)?",
         options: ["1", "5", "7", "25"],
@@ -1052,6 +1069,7 @@ A + A' = 1</pre>
         explanation: "|v| = √(4² + (-3)²) = √25 = 5."
       },
       {
+        id: "logica-implicacao-falsa",
         title: "Implicação",
         text: "A proposição p -> q só é falsa quando:",
         options: ["p é F e q é F", "p é F e q é V", "p é V e q é F", "p é V e q é V"],
@@ -1059,6 +1077,7 @@ A + A' = 1</pre>
         explanation: "Na implicação, o único caso falso é V -> F."
       },
       {
+        id: "logica-negacao-implicacao",
         title: "Negação da implicação",
         text: "A negação de “Se estudo, então passo” é:",
         options: ["Não estudo ou passo", "Estudo e não passo", "Não estudo e não passo", "Se passo, então estudo"],
@@ -1066,6 +1085,7 @@ A + A' = 1</pre>
         explanation: "~(p -> q) = p ∧ ~q. Mantém a primeira e nega a segunda."
       },
       {
+        id: "logica-equivalencia-condicional",
         title: "Equivalência lógica",
         text: "p -> q é equivalente a:",
         options: ["p ∧ q", "~p ∨ q", "p ∨ ~q", "~p ∧ q"],
@@ -1073,6 +1093,7 @@ A + A' = 1</pre>
         explanation: "A condicional pode ser reescrita como ~p ∨ q."
       },
       {
+        id: "quantificador-negacao-todo",
         title: "Quantificadores",
         text: "A negação de “Todos os alunos foram aprovados” é:",
         options: ["Nenhum aluno foi aprovado", "Todos os alunos foram reprovados", "Algum aluno não foi aprovado", "Algum aluno foi aprovado"],
@@ -1080,6 +1101,7 @@ A + A' = 1</pre>
         explanation: "A negação de “Todo A é B” é “Algum A não é B”."
       },
       {
+        id: "boole-identidade",
         title: "Álgebra de Boole",
         text: "Qual identidade booleana está correta?",
         options: ["A + 0 = 0", "A . 1 = A", "A . A' = 1", "A + A' = A"],
@@ -1091,9 +1113,12 @@ A + A' = 1</pre>
     let quizIndex = 0;
     let quizScore = 0;
     let answered = false;
+    const QUIZ_STORAGE_KEY = "mca-quiz-unique-answered-v1";
+    const answeredQuestionIds = new Set(JSON.parse(localStorage.getItem(QUIZ_STORAGE_KEY) || "[]"));
 
     const quizProgress = document.getElementById("quiz-progress");
     const quizScoreEl = document.getElementById("quiz-score");
+    const uniqueProgress = document.getElementById("unique-progress");
     const quizTitle = document.getElementById("quiz-title");
     const quizText = document.getElementById("quiz-text");
     const quizOptions = document.getElementById("quiz-options");
@@ -1101,11 +1126,25 @@ A + A' = 1</pre>
     const nextQuestion = document.getElementById("next-question");
     const restartQuiz = document.getElementById("restart-quiz");
 
+    function validateUniqueQuestions() {
+      const ids = quizQuestions.map((question) => question.id);
+      const uniqueIds = new Set(ids);
+      if (ids.length !== uniqueIds.size) {
+        throw new Error("O quiz tem perguntas com ids duplicados. Cada entrada precisa ter um id único.");
+      }
+    }
+
+    function saveUniqueProgress() {
+      localStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify([...answeredQuestionIds]));
+      uniqueProgress.textContent = `Entradas únicas: ${answeredQuestionIds.size}/${quizQuestions.length}`;
+    }
+
     function renderQuizQuestion() {
       const question = quizQuestions[quizIndex];
       answered = false;
       quizProgress.textContent = `Pergunta ${quizIndex + 1} de ${quizQuestions.length}`;
       quizScoreEl.textContent = `Pontuação: ${quizScore}`;
+      saveUniqueProgress();
       quizTitle.textContent = question.title;
       quizText.textContent = question.text;
       quizFeedback.textContent = "Escolha uma alternativa para ver a explicação.";
@@ -1140,6 +1179,8 @@ A + A' = 1</pre>
         quizFeedback.textContent = `Ainda não. ${question.explanation}`;
       }
 
+      answeredQuestionIds.add(question.id);
+      saveUniqueProgress();
       quizScoreEl.textContent = `Pontuação: ${quizScore}`;
       nextQuestion.disabled = false;
       nextQuestion.textContent = quizIndex === quizQuestions.length - 1 ? "Ver resultado" : "Próxima pergunta";
@@ -1157,6 +1198,7 @@ A + A' = 1</pre>
       quizText.textContent = `Você acertou ${quizScore} de ${quizQuestions.length} perguntas.`;
       quizOptions.innerHTML = "";
       quizProgress.textContent = "Quiz finalizado";
+      saveUniqueProgress();
       quizFeedback.textContent = quizScore >= 9
         ? "Bom resultado. Revise apenas os pontos que errou."
         : "Vale refazer o quiz depois de revisar o formulão e as seções correspondentes.";
@@ -1170,6 +1212,8 @@ A + A' = 1</pre>
       renderQuizQuestion();
     });
 
+    validateUniqueQuestions();
+    saveUniqueProgress();
     renderQuizQuestion();
   </script>
 </body>
